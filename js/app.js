@@ -127,11 +127,15 @@ async function renderDirectory() {
           <div class="banner">
             ${
               b.image_url
-                ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block;" />`
+                ? `<div class="banner-media">
+                     <img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" />
+                   </div>`
                 : ''
             }
-            <strong>${esc(b.title)}</strong>
-            ${b.description ? `<div>${esc(b.description)}</div>` : ''}
+            <div>
+              <strong>${esc(b.title)}</strong>
+              ${b.description ? `<div class="banner-desc">${esc(b.description)}</div>` : ''}
+            </div>
           </div>`
           )
           .join('')}
@@ -570,7 +574,7 @@ async function renderMaster() {
         <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
           ${
             b.image_url
-              ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" style="width:84px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" />`
+              ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" style="width:96px;height:60px;object-fit:contain;background:#f6faf8;padding:4px;border-radius:8px;border:1px solid #e6eee9;flex-shrink:0;" />`
               : ''
           }
           <div>
