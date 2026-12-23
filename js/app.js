@@ -124,6 +124,11 @@ async function renderDirectory() {
           .map(
             (b) => `
           <div class="banner">
+            ${
+              b.image_url
+                ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block;" />`
+                : ''
+            }
             <strong>${esc(b.title)}</strong>
             ${b.description ? `<div>${esc(b.description)}</div>` : ''}
           </div>`
@@ -560,10 +565,17 @@ async function renderMaster() {
   const bannersHtml = banners
     .map(
       (b) => `
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
-        <div>
-          <strong>${esc(b.title)}</strong>
-          <div class="muted">${b.is_active ? 'Activo' : 'Oculto'}${b.description ? ' — ' + esc(b.description) : ''}</div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
+          ${
+            b.image_url
+              ? `<img src="${esc(b.image_url)}" alt="${esc(b.title || 'Banner')}" style="width:84px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" />`
+              : ''
+          }
+          <div>
+            <strong>${esc(b.title)}</strong>
+            <div class="muted">${b.is_active ? 'Activo' : 'Oculto'}${b.description ? ' — ' + esc(b.description) : ''}</div>
+          </div>
         </div>
         <div class="row-actions">
           <button class="btn-outline" data-toggle-banner="${esc(b.id)}" data-next="${!b.is_active}">
@@ -595,10 +607,22 @@ async function renderMaster() {
 
     <div class="card">
       <h2>Banners globales</h2>
-      <form id="bannerForm" class="grid-3" style="margin-bottom:14px;">
-        <input id="bannerTitle" placeholder="Título *" required />
-        <input id="bannerDesc" placeholder="Descripción" />
-        <button type="submit" class="btn-primary">Crear banner</button>
+      <form id="bannerForm" class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label>Título *</label>
+          <input id="bannerTitle" placeholder="Título *" required />
+        </div>
+        <div>
+          <label>Descripción</label>
+          <input id="bannerDesc" placeholder="Descripción" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>Imagen del banner (opcional, máx. 3 MB)</label>
+          <input id="bannerImage" type="file" accept="image/*,.jfif" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" class="btn-primary">Crear banner</button>
+        </div>
       </form>
       ${bannersHtml || '<p class="muted">No hay banners creados.</p>'}
     </div>
@@ -625,14 +649,27 @@ async function renderMaster() {
 
   document.getElementById('bannerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const file = document.getElementById('bannerImage')?.files?.[0] || null;
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+
     try {
+      validarImagenPromo(file);
+      const imageUrl = file
+        ? await uploadPromotionImage(file, `banners/${currentSession.user.id}`)
+        : null;
+
       await createBanner({
         title: document.getElementById('bannerTitle').value.trim(),
         description: document.getElementById('bannerDesc').value.trim(),
+        image_url: imageUrl,
       });
       renderMaster();
     } catch (err) {
       alert(err.message);
+      btn.disabled = false;
+      btn.textContent = 'Crear banner';
     }
   });
 
