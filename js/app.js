@@ -15,6 +15,7 @@ import {
   getPharmacyById,
   updatePharmacy,
   uploadPromotionImage,
+  uploadBannerImage,
   getPromotionsByPharmacy,
   createPromotion,
   deletePromotion,
@@ -657,7 +658,7 @@ async function renderMaster() {
     try {
       validarImagenPromo(file);
       const imageUrl = file
-        ? await uploadPromotionImage(file, `banners/${currentSession.user.id}`)
+        ? await uploadBannerImage(file, currentSession.user.id)
         : null;
 
       await createBanner({
