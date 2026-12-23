@@ -82,13 +82,22 @@ export async function getBanners(onlyActive = true) {
   return data || [];
 }
 
-export async function createBanner({ title, description }) {
-  const { error } = await supabase.from('banners').insert({
-    title,
-    description: description || null,
-    is_active: true,
-  });
+export async function createBanner({ title, description, image_url = null }) {
+  const { data, error } = await supabase
+    .from('banners')
+    .insert([
+      {
+        title,
+        description: description || null,
+        image_url: image_url || null,
+        is_active: true,
+      },
+    ])
+    .select()
+    .single();
+
   if (error) throw error;
+  return data;
 }
 
 export async function toggleBanner(id, isActive) {
