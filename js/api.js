@@ -181,6 +181,23 @@ export async function uploadPromotionImage(file, pharmacyId) {
   return data.publicUrl;
 }
 
+export async function uploadBannerImage(file, userId) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const fileName = `banners/${userId}/${Date.now()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from('promotions')
+    .upload(fileName, file, { cacheControl: '3600', upsert: false });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage
+    .from('promotions')
+    .getPublicUrl(fileName);
+
+  return data.publicUrl;
+}
+
 export async function getPromotionsByPharmacy(pharmacyId) {
   const { data, error } = await supabase
     .from('promotions')
