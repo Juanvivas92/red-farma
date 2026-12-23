@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Red Farma — Directorio y Gestión</title>
     <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="apple-touch-icon" href="logo.png" />
     <meta name="theme-color" content="#0b5d3b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -52,6 +54,20 @@
         flex-wrap: wrap;
         gap: 10px;
         box-shadow: 0 4px 14px rgba(11, 93, 59, 0.22);
+      }
+      .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        object-fit: contain;
+        background: #fff;
+        padding: 3px;
+        flex-shrink: 0;
       }
       .brand h1 {
         margin: 0;
@@ -331,9 +347,12 @@
   </head>
   <body>
     <header>
-      <div class="brand">
-        <h1>Red Farma</h1>
-        <small>Directorio de farmacias verificadas</small>
+      <div class="header-brand">
+        <img src="logo.png" alt="Red Farma" class="header-logo" />
+        <div class="brand">
+          <h1>Red Farma</h1>
+          <small>Directorio de farmacias verificadas</small>
+        </div>
       </div>
       <nav id="nav"></nav>
     </header>
