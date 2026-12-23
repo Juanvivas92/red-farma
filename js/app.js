@@ -23,7 +23,7 @@ import {
 import { getRoute, navigate } from './router.js';
 
 // Cambia este número por el WhatsApp de ventas de Red Farma (ej: 584121234567)
-const SALES_WHATSAPP = '584120000000';
+const SALES_WHATSAPP = '584121428549';
 
 const PLANS = [
   {
