@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Red Farma — Directorio y Gestión</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <style>
+      :root {
+        --bg: #f4f7f6;
+        --card: #ffffff;
+        --primary: #0b5d3b;
+        --primary-dark: #08442b;
+        --accent: #f59e0b;
+        --danger: #dc2626;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        background: var(--primary);
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+      .brand small {
+        opacity: 0.85;
+        font-size: 0.8rem;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      button,
+      .btn {
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: opacity 0.15s;
+      }
+      button:hover,
+      .btn:hover {
+        opacity: 0.9;
+      }
+      .btn-nav {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+      .btn-white {
+        background: #fff;
+        color: var(--primary);
+      }
+      .btn-accent {
+        background: var(--accent);
+        color: #111827;
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-outline {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      main {
+        max-width: 1120px;
+        margin: 20px auto;
+        padding: 0 16px 40px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      .card h2,
+      .card h3 {
+        margin-top: 0;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 768px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font: inherit;
+        background: #fff;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #374151;
+      }
+      .banner-list {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .banner {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        padding: 12px 14px;
+        border-radius: 10px;
+      }
+      #map,
+      #regMap {
+        width: 100%;
+        height: 360px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      th {
+        background: #f9fafb;
+        color: #374151;
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .badge-active {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-suspended {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .pharmacy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 14px;
+      }
+      .promo-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        background: #fafafa;
+      }
+      .promo-card img {
+        width: 100%;
+        max-height: 190px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+      }
+      .quote-box {
+        margin-top: 12px;
+        padding: 12px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+      }
+      .wa-btn {
+        background: #16a34a;
+        color: #fff;
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin-top: 8px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        width: 100%;
+        max-width: 560px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>Red Farma</h1>
+        <small>Directorio de farmacias verificadas</small>
+      </div>
+      <nav id="nav"></nav>
+    </header>
+
+    <main id="app"></main>
+
+    <div id="editModal" class="modal-backdrop">
+      <div class="modal">
+        <h3>Editar farmacia</h3>
+        <form id="editPharmacyForm" class="grid-2">
+          <input type="hidden" id="editId" />
+          <div>
+            <label>Nombre</label>
+            <input id="editName" required />
+          </div>
+          <div>
+            <label>WhatsApp (solo números, ej: 58412...)</label>
+            <input id="editWhatsapp" required />
+          </div>
+          <div>
+            <label>Estado</label>
+            <input id="editState" required />
+          </div>
+          <div>
+            <label>Municipio</label>
+            <input id="editMunicipality" required />
+          </div>
+          <div>
+            <label>Parroquia</label>
+            <input id="editParish" required />
+          </div>
+          <div>
+            <label>Estatus</label>
+            <select id="editStatus">
+              <option value="pending">pending</option>
+              <option value="active">active</option>
+              <option value="suspended">suspended</option>
+            </select>
+          </div>
+          <div>
+            <label>Latitud</label>
+            <input id="editLat" type="number" step="any" required />
+          </div>
+          <div>
+            <label>Longitud</label>
+            <input id="editLng" type="number" step="any" required />
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+            <button type="button" class="btn-outline" id="btnCloseModal">Cancelar</button>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
