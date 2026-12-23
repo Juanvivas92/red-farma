@@ -22,6 +22,54 @@ import {
 } from './api.js';
 import { getRoute, navigate } from './router.js';
 
+// Cambia este número por el WhatsApp de ventas de Red Farma (ej: 584121234567)
+const SALES_WHATSAPP = '584120000000';
+
+const PLANS = [
+  {
+    code: 'trial',
+    name: 'Prueba Inicial',
+    price: 'Gratis',
+    period: '/ 15 días',
+    badge: 'Ideal para probar',
+    featured: false,
+    features: [
+      'Aparición en el mapa público',
+      'Ficha básica de farmacia',
+      'Botón de cotización por WhatsApp',
+      'Activación sujeta a verificación',
+    ],
+  },
+  {
+    code: 'basic',
+    name: 'Plan Básico',
+    price: '$15',
+    period: '/ mes',
+    badge: 'Más elegido',
+    featured: true,
+    features: [
+      'Todo lo incluido en Prueba Inicial',
+      'Hasta 5 promociones con foto',
+      'Portal propio para gestionar ofertas',
+      'Soporte por WhatsApp',
+    ],
+  },
+  {
+    code: 'pro',
+    name: 'Plan Destacado',
+    price: '$30',
+    period: '/ mes',
+    badge: 'Máxima visibilidad',
+    featured: false,
+    features: [
+      'Promociones con foto ilimitadas',
+      'Banner global destacado arriba del mapa',
+      'Prioridad en el directorio local',
+      'Acompañamiento de publicación',
+    ],
+  },
+];
+
 const navEl = document.getElementById('nav');
 const appEl = document.getElementById('app');
 
@@ -81,6 +129,7 @@ async function refreshAuth() {
 function renderNav() {
   const buttons = [
     `<button class="btn-nav" data-go="directory">Directorio</button>`,
+    `<button class="btn-nav" data-go="plans">Planes</button>`,
     `<button class="btn-white" data-go="register">Registrar mi farmacia</button>`,
   ];
 
@@ -109,6 +158,57 @@ function renderNav() {
       navigate('directory');
     });
   }
+}
+
+/* ---------- VISTA: PLANES Y SUSCRIPCIÓN ---------- */
+function renderPlans() {
+  destroyMap();
+
+  const cardsHtml = PLANS.map((plan) => {
+    const waMsg = `Hola Red Farma, quiero información para activar el *${plan.name}* (${plan.price} ${plan.period}) para mi farmacia.`;
+    return `
+      <div class="plan-card ${plan.featured ? 'featured' : ''}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${esc(plan.name)}</strong>
+            <span class="badge badge-active">${esc(plan.badge)}</span>
+          </div>
+          <div class="plan-price">${esc(plan.price)} <span>${esc(plan.period)}</span></div>
+          <ul class="plan-features" style="margin-top:12px;">
+            ${plan.features.map((f) => `<li>${esc(f)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="row-actions" style="flex-direction:column;">
+          <a
+            class="btn wa-btn"
+            style="text-align:center;text-decoration:none;margin-top:0;"
+            href="${buildWhatsAppUrl(SALES_WHATSAPP, waMsg)}"
+            target="_blank"
+            rel="noopener"
+          >
+            Solicitar por WhatsApp
+          </a>
+          <button class="btn-outline" data-go="register" style="width:100%;">
+            Crear cuenta de farmacia
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  appEl.innerHTML = `
+    <div class="card">
+      <h2 style="margin-bottom:6px;">Planes para Farmacias</h2>
+      <p class="muted" style="margin:0;">
+        Red Farma es una plataforma de suscripción para farmacias. Empieza con prueba o activa un plan mensual para mantener tu perfil, promociones y presencia en el mapa.
+      </p>
+    </div>
+    <div class="plans-grid">${cardsHtml}</div>
+  `;
+
+  appEl.querySelectorAll('[data-go]').forEach((btn) => {
+    btn.addEventListener('click', () => navigate(btn.dataset.go));
+  });
 }
 
 /* ---------- VISTA: DIRECTORIO PÚBLICO ---------- */
@@ -320,7 +420,9 @@ function renderRegister() {
   appEl.innerHTML = `
     <div class="card" style="max-width:760px;margin:0 auto;">
       <h2>Registrar tu farmacia en Red Farma</h2>
-      <p class="muted">Tu solicitud quedará en revisión y se publicará en el mapa al ser aprobada.</p>
+      <div class="notice-box">
+        <strong>Servicio por suscripción:</strong> tu solicitud inicia con período de prueba y, tras verificarla, puedes elegir un plan mensual en <a href="#plans" style="color:inherit;font-weight:700;">Planes</a> para mantener tu farmacia activa y destacada.
+      </div>
       <form id="registerForm" class="grid-2">
         <div>
           <label>Nombre de la farmacia *</label>
@@ -458,7 +560,7 @@ async function renderPortal() {
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div>
           <h2 style="margin-bottom:4px;">${esc(pharmacy.name)}</h2>
-          <div class="muted">${esc(pharmacy.parish)}, ${esc(pharmacy.municipality)}, ${esc(pharmacy.state)}</div>
+          <div class="muted">${esc(pharmacy.parish)}, ${esc(pharmacy.municipality)}, ${esc(pharmacy.state)} · Plan: <strong>${esc(pharmacy.plan_code || 'trial')}</strong></div>
         </div>
         <span class="badge badge-${esc(pharmacy.status)}">${esc(pharmacy.status)}</span>
       </div>
@@ -553,6 +655,7 @@ async function renderMaster() {
           <span class="muted">${esc(p.email || '')}</span>
         </td>
         <td>${esc(p.parish)}, ${esc(p.municipality)}, ${esc(p.state)}</td>
+        <td><span class="badge badge-active">${esc(p.plan_code || 'trial')}</span></td>
         <td><span class="badge badge-${esc(p.status)}">${esc(p.status)}</span></td>
         <td class="row-actions">
           ${
@@ -601,11 +704,12 @@ async function renderMaster() {
             <tr>
               <th>Farmacia</th>
               <th>Ubicación</th>
+              <th>Plan</th>
               <th>Estado</th>
               <th>Acciones</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml || '<tr><td colspan="4" class="muted">Sin farmacias registradas aún.</td></tr>'}</tbody>
+          <tbody>${rowsHtml || '<tr><td colspan="5" class="muted">Sin farmacias registradas aún.</td></tr>'}</tbody>
         </table>
       </div>
     </div>
@@ -746,6 +850,7 @@ document.getElementById('editPharmacyForm').addEventListener('submit', async (e)
 async function renderRoute() {
   const { name, param } = getRoute();
   try {
+    if (name === 'plans') return renderPlans();
     if (name === 'login') return renderLogin();
     if (name === 'register') return renderRegister();
     if (name === 'portal') return await renderPortal();
