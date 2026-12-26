@@ -225,4 +225,3 @@ export async function deletePromotion(id) {
   const { error } = await supabase.from('promotions').delete().eq('id', id);
   if (error) throw error;
 }
-```[cite: 6]
