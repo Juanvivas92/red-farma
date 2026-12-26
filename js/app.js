@@ -14,6 +14,7 @@ import {
   getMyPharmacy,
   getPharmacyById,
   updatePharmacy,
+  deletePharmacy,
   uploadPromotionImage,
   uploadBannerImage,
   getPromotionsByPharmacy,
@@ -665,6 +666,7 @@ async function renderMaster() {
           }
           <button class="btn-outline" data-edit='${esc(JSON.stringify(p))}'>Editar</button>
           <button class="btn-outline" data-view-pharmacy="${esc(p.id)}">Ver</button>
+          <button class="btn-danger" data-delete-pharmacy="${esc(p.id)}" data-name="${esc(p.name)}">Eliminar</button>
         </td>
       </tr>`
     )
@@ -756,6 +758,24 @@ async function renderMaster() {
     btn.addEventListener('click', () => openEditModal(JSON.parse(btn.dataset.edit)));
   });
 
+  appEl.querySelectorAll('[data-delete-pharmacy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.deletePharmacy;
+      const name = btn.dataset.name || 'esta farmacia';
+      const typed = prompt(
+        `Vas a eliminar permanentemente "${name}".\nEscribe ELIMINAR para confirmar:`
+      );
+      if (typed !== 'ELIMINAR') return;
+
+      try {
+        await deletePharmacy(id);
+        renderMaster();
+      } catch (err) {
+        alert(err.message || 'No se pudo eliminar la farmacia.');
+      }
+    });
+  });
+
   document.getElementById('bannerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');
@@ -817,6 +837,7 @@ function openEditModal(p) {
   document.getElementById('editMunicipality').value = p.municipality || '';
   document.getElementById('editParish').value = p.parish || '';
   document.getElementById('editStatus').value = p.status || 'pending';
+  document.getElementById('editPlan').value = p.plan_code || 'trial';
   document.getElementById('editLat').value = p.lat ?? DEFAULT_CENTER[0];
   document.getElementById('editLng').value = p.lng ?? DEFAULT_CENTER[1];
   editModal.classList.add('open');
@@ -836,6 +857,7 @@ document.getElementById('editPharmacyForm').addEventListener('submit', async (e)
       municipality: document.getElementById('editMunicipality').value.trim(),
       parish: document.getElementById('editParish').value.trim(),
       status: document.getElementById('editStatus').value,
+      plan_code: document.getElementById('editPlan').value,
       lat: Number(document.getElementById('editLat').value),
       lng: Number(document.getElementById('editLng').value),
     });
@@ -869,3 +891,4 @@ window.addEventListener('hashchange', renderRoute);
   await refreshAuth();
   await renderRoute();
 })();
+```[cite: 7]
