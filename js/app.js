@@ -891,4 +891,3 @@ window.addEventListener('hashchange', renderRoute);
   await refreshAuth();
   await renderRoute();
 })();
-```[cite: 7]
