@@ -162,6 +162,14 @@ export async function updatePharmacy(id, fields) {
   if (error) throw error;
 }
 
+export async function deletePharmacy(id) {
+  const { error } = await supabase
+    .from('pharmacies')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+}
+
 /* ---------- PROMOTIONS & STORAGE ---------- */
 
 export async function uploadPromotionImage(file, pharmacyId) {
@@ -217,3 +225,4 @@ export async function deletePromotion(id) {
   const { error } = await supabase.from('promotions').delete().eq('id', id);
   if (error) throw error;
 }
+```[cite: 6]
